@@ -10,6 +10,7 @@ Lo que cambia para quien usa Esquema, en palabras simples. Las versiones anterio
   completo; antes había que alejar la vista a mano. Escribir letra por letra no mueve la vista. Gracias a @lmo0317, que lo
   contó en la [Discussion #11](https://github.com/esquema-app/esquema/discussions/11). · *Pasting a diagram shows all of it: pasting
   (or dropping) text in the Text view fits the drawing again; typing doesn't move the view. Thanks to @lmo0317.*
+
 ## 0.4.0 · 2026-11-09
 - Esquema tiene el estilo nuevo de la familia: barra lateral oscura, fondo cálido y el azul tinta de siempre. · *Esquema has the family's new look: a dark sidebar, a warm background and the same ink blue.*
 
