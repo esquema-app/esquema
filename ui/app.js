@@ -1317,7 +1317,12 @@
       const c = $("#usar-codigo"); if (c && !c.checked) { c.checked = true; E.dibujar.codigo = true; }
     }
     if (e.target.id === "usar-codigo" && E.dibujar) { E.dibujar.codigo = e.target.checked; E.dibujar.codigoManual = true; }
-    if (e.target.id === "texto") { cambiarTexto(e.target.value, { origen: "texto", agrupar: true }); return; }
+    if (e.target.id === "texto") {
+      // Pegar (o soltar) un diagrama vuelve a encuadrarlo entero; escribir letra por letra no mueve la vista.
+      if (/^insertFrom(Paste|Drop)$/.test(e.inputType || "")) E.lz.ajustar = true;
+      cambiarTexto(e.target.value, { origen: "texto", agrupar: true });
+      return;
+    }
     if (e.target.id === "buscar-plantilla") {
       E.nuevo.busqueda = e.target.value;
       const pos = e.target.selectionStart;
