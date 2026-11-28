@@ -903,6 +903,37 @@ await recorridoIncorporar({ idioma: "en", ancho: 1280, oscuro: true });
 await recorridoIncorporar({ idioma: "es", ancho: 390 });
 console.log("Agregar información (la IA la ordena): revisado");
 
+// ── Pegar un diagrama en la vista Texto lo encuadra entero; escribir no mueve la vista ──
+// (Discussion #11: a 1280 × 720, después de pegar, había que alejar la vista para ver las dos salidas.)
+{
+  const p = await pagina({ ancho: 1280, alto: 720 });
+  await probar(p, "E.readme=null;E.bloque=null;E.vista='ambos';E.sel=null");
+  await p.evaluate((r) => window.Esquema._pruebas.abrir(r), "docs/arquitectura.mmd");
+  await p.waitForFunction(() => document.querySelector("#texto")?.value.length > 0);
+  await espera(p, 250);
+  const alto = "flowchart TD\n" + Array.from({ length: 14 }, (_, i) => `    N${i}[Paso ${i + 1}] --> N${i + 1}[Paso ${i + 2}]`).join("\n") + "\n";
+  const zoom = () => p.evaluate(() => { let z; window.Esquema._probar((E) => { z = E.lz.z; }); return z; });
+  const meter = (t, tipo) => p.evaluate(([t, tipo]) => {
+    const a = document.querySelector("#texto");
+    a.focus(); a.value = t;
+    a.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: tipo }));
+  }, [t, tipo]);
+  await probar(p, "E.lz.z=1.4;E.lz.x=0;E.lz.y=0");
+  await meter(alto, "insertFromPaste");
+  await espera(p, 350);
+  const fuera = await p.evaluate(() => {
+    const lz = document.querySelector("#lienzo").getBoundingClientRect(), c = document.querySelector("#lz-vista").getBoundingClientRect();
+    return c.top < lz.top - 2 || c.bottom > lz.bottom + 2 || c.left < lz.left - 2 || c.right > lz.right + 2;
+  });
+  if (fuera) falla("Al pegar un diagrama en la vista Texto, el dibujo no queda entero a la vista (1280 × 720)");
+  await probar(p, "E.lz.z=1.4;E.lz.x=0;E.lz.y=0");
+  await meter(alto + "    N14 --> N0\n", "insertText");
+  await espera(p, 350);
+  if ((await zoom()) !== 1.4) falla("Escribir en la vista Texto movió el zoom del lienzo");
+  await p.close();
+  console.log("Pegar en la vista Texto encuadra el dibujo: revisado");
+}
+
 // ── Capturas para la página y el README (claro y oscuro, escritorio y celular) ──
 if (CAPTURAS) {
   const tomas = [
